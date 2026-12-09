@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bill Skaf</title>
+<meta name="description" content="Bill Skaf, game developer and programmer. Bncord, GlassTube, ios-topaz, PocketSETI and more.">
+<meta property="og:title" content="Bill Skaf">
+<meta property="og:description" content="Game developer and programmer. I build apps, tools and games.">
+<meta name="theme-color" content="#e8432e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23e8432e'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Arial Black,sans-serif' font-size='36' font-weight='900' fill='%23fff'%3EB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#16111a;--mut:#625a66;--red:#e8432e;--deep:#a92616;--sun:#ffd23f;--rose:#c2456b;--card:#fff;--soft:#fbf3ee;--line:#efe3da;--sh:0 1px 2px rgba(40,10,10,.06),0 12px 32px -12px rgba(120,30,20,.18)}
+@media(prefers-color-scheme:dark){:root{--bg:#120d12;--ink:#f6efec;--mut:#b4a9ae;--card:#1b141b;--soft:#1b141b;--line:#2e242d;--sh:0 1px 2px rgba(0,0,0,.4),0 16px 40px -16px rgba(0,0,0,.6)}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3,.disp{font-family:Rubik,system-ui,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:0 max(4vw,18px)}
+.sec{padding:clamp(56px,8vw,112px) 0}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+
+/* nav */
+.nav{position:fixed;inset:0 0 auto;z-index:50;transition:background .3s,box-shadow .3s}
+.nav.s{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:6px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font:900 19px Rubik,sans-serif;text-decoration:none;margin-right:auto;color:#fff;transition:color .3s}
+.logo i{width:34px;height:34px;border-radius:10px;background:#fff;color:var(--red);display:grid;place-items:center;font-style:normal;transition:.3s}
+.nav.s .logo{color:var(--ink)}.nav.s .logo i{background:var(--red);color:#fff}
+.nav a.l{font-weight:600;font-size:15px;text-decoration:none;padding:10px 12px;border-radius:10px;color:#fff;transition:color .3s,background .2s}
+.nav.s a.l{color:var(--ink)}
+.nav a.l:hover{background:rgba(255,255,255,.16)}.nav.s a.l:hover{background:var(--soft)}
+@media(max-width:560px){.nav a.l.h{display:none}}
+
+/* hero */
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden;padding:130px 0 0}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(900px 500px at 85% 0%,#ff6b4f 0,transparent 60%),radial-gradient(700px 500px at 0% 100%,#c8301c 0,transparent 60%)}
+.hero .wrap{position:relative}
+.hi{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:6px 14px 6px 8px;border-radius:99px;font-weight:600;font-size:14px}
+.hi b{width:10px;height:10px;border-radius:50%;background:#7dffa8;box-shadow:0 0 0 4px rgba(125,255,168,.25)}
+h1{font-weight:900;font-size:clamp(48px,9vw,112px);line-height:.95;letter-spacing:-.035em;margin:22px 0 22px;max-width:11ch}
+h1 span{color:var(--sun)}
+.lede{font-size:clamp(17px,2vw,21px);max-width:46ch;margin:0 0 30px;opacity:.95}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 24px;border-radius:14px;font-weight:700;font-family:Rubik,sans-serif;font-size:16px;text-decoration:none;transition:transform .15s,box-shadow .15s;border:0;cursor:pointer}
+.btn:hover{transform:translateY(-2px)}
+.btn.w{background:#fff;color:var(--ink);box-shadow:0 6px 0 var(--deep)}
+.btn.o{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.btn.d{background:var(--ink);color:var(--bg)}
+.btn svg{width:18px;height:18px}
+.shelf{position:relative;height:clamp(230px,30vw,340px);margin-top:clamp(40px,6vw,70px)}
+.shelf svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.cart{cursor:pointer}
+.cart>g{transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
+.cart:hover>g,.cart:focus-visible>g{transform:translateY(-22px)}
+.cart:focus-visible{outline:none}
+.rise{animation:rise .8s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes rise{from{transform:translateY(60px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* marquee */
+.tick{background:var(--ink);color:var(--bg);overflow:hidden;white-space:nowrap;padding:16px 0;font:800 18px Rubik,sans-serif}
+.tick div{display:inline-flex;gap:40px;padding-right:40px;animation:mq 38s linear infinite}
+.tick span::after{content:"✦";margin-left:40px;color:var(--sun)}
+@keyframes mq{to{transform:translateX(-100%)}}
+
+/* section heads */
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:18px;margin-bottom:36px}
+h2{font-weight:900;font-size:clamp(34px,5vw,56px);line-height:1.02;letter-spacing:-.03em;margin:0;max-width:16ch}
+.hd p{color:var(--mut);max-width:44ch;margin:0;font-size:17px}
+
+/* bncord feature */
+.feat{background:var(--soft);border-radius:32px;padding:clamp(24px,4vw,56px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,4vw,56px);align-items:center;border:1px solid var(--line)}
+.tag{display:inline-block;font-weight:700;font-size:13px;padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--rose) 15%,transparent);color:var(--rose);margin-bottom:14px}
+.feat h3{font-size:clamp(30px,4vw,44px);font-weight:900;letter-spacing:-.03em;line-height:1.05;margin:0 0 14px}
+.feat p{color:var(--mut);margin:0 0 22px;font-size:17px}
+.fl{list-style:none;padding:0;margin:0 0 28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fl li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:15px;line-height:1.45}
+.fl b{display:block;font-family:Rubik,sans-serif;font-size:17px;margin-bottom:2px}
+.app{background:#1d1318;border-radius:20px;padding:10px;box-shadow:0 30px 60px -20px rgba(120,20,50,.5),0 0 0 1px rgba(255,255,255,.06) inset;color:#f3e9ec;font-size:14px}
+.app .bar{display:flex;gap:6px;padding:4px 6px 10px}.app .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.app .bar i+i{background:#febc2e}.app .bar i+i+i{background:#28c840}
+.app .w{display:grid;grid-template-columns:46px 150px minmax(0,1fr) 150px;gap:8px;height:340px}
+.rail{display:flex;flex-direction:column;gap:8px;align-items:center}
+.rail i{width:42px;height:42px;border-radius:14px;background:#3a2731;display:grid;place-items:center;font:800 15px Rubik;font-style:normal;color:#fff}
+.rail i.on{background:var(--rose);border-radius:12px}
+.pan{background:#26191f;border-radius:12px;padding:12px;overflow:hidden}
+.pan h5{margin:0 0 10px;font:700 12px Rubik;color:#a8949c;text-transform:none}
+.pan p{margin:0 0 4px;padding:4px 8px;border-radius:7px;color:#c9b5bd}
+.pan p.on{background:#3d2a33;color:#fff}
+.msgs{background:#2c1e25;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.m{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px}
+.m i{width:34px;height:34px;border-radius:50%}
+.m b{font-size:14px}.m small{color:#9a8790;margin-left:6px;font-size:12px}
+.m p{margin:2px 0 0;color:#e8dce0;line-height:1.4}
+.mem .u{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mem .u i{width:28px;height:28px;border-radius:50%;flex:none;position:relative}
+.mem .u i::after{content:"";position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#3ba55d;border:2px solid #26191f}
+.mem .u div{line-height:1.2;font-size:13px}.mem .u small{display:block;color:#8fd19e;font-size:12px}
+
+/* projects */
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:.2s}
+.filters button:hover{border-color:var(--ink)}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:22px;margin-top:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--sh);transition:transform .25s,box-shadow .25s;scroll-margin-top:90px}
+.card:hover{transform:translateY(-6px)}
+.card:target{outline:3px solid var(--sun);outline-offset:3px}
+.art{height:170px;background:var(--c);position:relative;overflow:hidden}
+.art svg{position:absolute;inset:0;width:100%;height:100%}
+.art .n{position:absolute;left:18px;bottom:14px;font:900 13px Rubik;color:#fff;background:rgba(0,0,0,.22);padding:4px 10px;border-radius:99px}
+.cb{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+.cb h3{font-size:24px;font-weight:800;margin:0;letter-spacing:-.02em}
+.cb .k{color:var(--mut);font-size:14px;font-weight:500;margin:2px 0 12px}
+.cb p.d{margin:0 0 16px;flex:1;font-size:15.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px;padding:0;list-style:none}
+.tags li{font-size:13px;font-weight:600;padding:4px 10px;border-radius:8px;background:var(--soft);border:1px solid var(--line)}
+.go{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;font-weight:700;font-family:Rubik,sans-serif}
+.go a{text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.go a:hover{color:var(--red)}
+.go span{color:var(--mut);font-weight:500;font-family:Inter,sans-serif;font-size:14px}
+
+/* about */
+.about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.about p{font-size:18px;margin:0 0 16px}
+.kit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kit div{border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:var(--card)}
+.kit b{display:flex;align-items:center;gap:10px;font:800 18px Rubik}
+.kit b i{width:12px;height:12px;border-radius:4px;background:var(--c)}
+.kit span{color:var(--mut);font-size:14px}
+
+/* footer */
+footer{background:var(--red);color:#fff;position:relative;overflow:hidden}
+footer::before{content:"";position:absolute;inset:0;background:radial-gradient(700px 400px at 100% 100%,#ff6b4f,transparent 60%)}
+footer .wrap{position:relative;padding-top:clamp(56px,8vw,100px);padding-bottom:32px}
+footer h2{font-size:clamp(40px,7vw,84px);max-width:13ch;margin-bottom:28px}
+.fb{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:64px;padding-top:20px;border-top:1px solid rgba(255,255,255,.3);font-size:14px}
+
+@media(max-width:980px){.app .w{grid-template-columns:46px minmax(0,1fr) 140px}.app .ch{display:none}}
+@media(max-width:860px){.feat,.about{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.app .w{grid-template-columns:40px minmax(0,1fr);height:300px}.app .mem{display:none}.rail i{width:36px;height:36px}.fl,.kit{grid-template-columns:minmax(0,1fr)}.hero{padding-top:110px}}
+</style>
+</head>
+<body>
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top"><i>B</i>Bill Skaf</a>
+    <a class="l h" href="#bncord">Bncord</a><a class="l" href="#projects">Projects</a><a class="l h" href="#about">About</a>
+    <a class="l" href="https://github.com/evanthiageorgiou-bot" aria-label="GitHub"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align:-4px"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2 0-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0c2.3-1.5 3.3-1.2 3.3-1.2.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg></a>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap">
+    <span class="hi"><b></b>Game developer &amp; programmer</span>
+    <h1>I build apps, tools <span>and games.</span></h1>
+    <p class="lede">Chat platforms, video sites, satellite trackers, phone ports, and every little tool I needed along the way. Most of it runs on Linux first.</p>
+    <div class="cta"><a class="btn w" href="#projects">See my projects</a><a class="btn o" href="https://bncord.onrender.com">Try Bncord</a></div>
+    <div class="shelf" id="shelf" role="img" aria-label="A shelf of game cartridges, one for each project"></div>
+  </div>
+</section>
+
+<div class="tick" aria-hidden="true"><div id="tk"></div><div id="tk2"></div></div>
+
+<section class="sec" id="bncord">
+  <div class="wrap">
+    <div class="feat">
+      <div>
+        <span class="tag">Flagship project</span>
+        <h3>Bncord: chat, calls and communities, free forever</h3>
+        <p>My own chat platform. Servers, channels, DMs, voice and video, profile cosmetics. Every feature is free, with no paid tier.</p>
+        <ul class="fl">
+          <li><b>Rust server</b>One 11 MB binary with the web app inside. Starts in about 10 ms.</li>
+          <li><b>Every platform</b>Windows, macOS, Linux and Android apps, built automatically.</li>
+          <li><b>Private</b>End-to-end encrypted DMs and two-factor login.</li>
+          <li><b>Game tracking</b>Shows what you play, for how long, and earns badges.</li>
+        </ul>
+        <div class="cta"><a class="btn d" href="https://bncord.onrender.com">Open Bncord</a></div>
+      </div>
+      <div class="app" aria-hidden="true">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <div class="w">
+          <div class="rail"><i class="on">B</i><i>G</i><i>D</i><i>+</i></div>
+          <div class="pan ch"><h5>Game night</h5><p># general</p><p class="on"># gaming</p><p># builds</p><p># memes</p><p>🔊 Lounge</p></div>
+          <div class="msgs" id="msgs"></div>
+          <div class="pan mem"><h5>Online, 4</h5><div id="mem"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="projects" style="padding-top:0">
+  <div class="wrap">
+    <div class="hd"><h2>Everything else I've made</h2><div class="filters" id="filters" role="group" aria-label="Filter projects"></div></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="sec" id="about" style="padding-top:0">
+  <div class="wrap about">
+    <div>
+      <h2 style="margin-bottom:24px">About me</h2>
+      <p>I'm Bill Skaf. I make things for the web, the desktop and phones, and I like seeing how far one person can take an idea: a whole chat platform, a video site, iOS booting on an Android phone.</p>
+      <p>I care about apps that start fast, look good in the dark and don't charge for the basics. When I need a tool that doesn't exist, I build it.</p>
+    </div>
+    <div class="kit" id="kit"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h2>Want to see the code?</h2>
+    <a class="btn w" href="https://github.com/evanthiageorgiou-bot">Follow me on GitHub →</a>
+    <div class="fb"><span>© <span id="yr"></span> Bill Skaf</span><a href="#top">Back to top ↑</a></div>
+  </div>
+</footer>
+
+<script>
+{
+const P = [
+  { id:'bncord', n:'Bncord', k:'Chat platform', c:'#c2456b', cat:'apps', t:['Rust'], d:'' },
+  { id:'glasstube', n:'GlassTube', k:'Video platform', c:'#3a7bd5', cat:'apps', art:'play', t:['Node.js','Express','PostgreSQL'], d:'A full video-sharing site with a liquid glass look: channels, drag-and-drop uploads with thumbnails, Shorts, playlists, subscriptions and comments.' },
+  { id:'ios-topaz', n:'ios-topaz', k:'Phone port', c:'#3d4150', cat:'systems', art:'phone', t:['C','XNU kernel','ARM64'], d:'Apple’s open-source XNU kernel and the iOS 16 userland booting on a Redmi Note 12 4G, ported from a Redmi Note 10 Pro project.', url:'https://github.com/evanthiageorgiou-bot/ios-topaz' },
+  { id:'pocketseti', n:'PocketSETI', k:'Space tracker', c:'#1b2463', cat:'tools', art:'orbit', t:['JavaScript','SGP4','Offline'], d:'A pocket satellite tracker and signal scanner: a live radar of satellites above you, the ISS, and 24-hour pass predictions.' },
+  { id:'billai', n:'BillAi', k:'AI workspace', c:'#6c46c9', cat:'apps', art:'chat', t:['TypeScript','React','Groq'], d:'My chat workspace for AI models, with a command palette and saved conversations. WebAI is the lightweight, no-build version.', url:'https://github.com/evanthiageorgiou-bot/WebAI', link:'WebAI' },
+  { id:'billmaps', n:'Bill Maps', k:'Map + calendar', c:'#23935f', cat:'apps', art:'map', t:['JavaScript','Leaflet'], d:'Plans tied to places: search for a spot, drop a plan on the map and browse everything by date.', url:'https://github.com/evanthiageorgiou-bot/Bill-Maps' },
+  { id:'handcontrol', n:'HandControl', k:'Gesture control', c:'#ec7a1c', cat:'tools', art:'hand', t:['Python','Computer vision'], d:'Control the computer with hand gestures in front of the webcam, powered by a hand-landmark model.' },
+  { id:'signalctl', n:'signalctl', k:'Device control', c:'#20262e', cat:'tools', art:'wave', t:['Python','Networking','Serial'], d:'One program to find and control the devices around me: LAN discovery, wake-on-LAN, Wi-Fi scanning and serial devices.' },
+  { id:'sitemirror', n:'SiteMirror', k:'Offline web', c:'#0d8383', cat:'tools', art:'stack', t:['Python','Playwright'], d:'Saves any website for local browsing, JavaScript apps included, and replays its API traffic so the copy keeps working.' },
+  { id:'android', n:'Android cleaner', k:'ADB script', c:'#5f9e1f', cat:'systems', art:'bot', t:['Shell','ADB'], d:'Removes or disables preinstalled Android apps over ADB, checking each one first and falling back to disable.' }
+];
+const K = [['Rust','#c2456b','Bncord server'],['JavaScript','#e5b80b','Web apps, Electron'],['TypeScript','#3a7bd5','BillAi'],['Python','#23935f','Desktop tools'],['C','#3d4150','Kernel and boot work'],['PostgreSQL','#0d8383','GlassTube'],['Capacitor','#6c46c9','Android apps'],['GitHub Actions','#ec7a1c','Builds and deploys']];
+const CATS = [['all','All'],['apps','Apps'],['tools','Tools'],['systems','Systems']];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = s => document.querySelector(s);
+const W_ = 'rgba(255,255,255,';
+
+/* one small drawing per project */
+const ART = {
+  play: `<rect x="95" y="38" width="150" height="96" rx="16" fill="${W_}.18)"/><rect x="110" y="50" width="150" height="96" rx="16" fill="${W_}.9)"/><path d="M172 76l30 22-30 22z" fill="#3a7bd5"/><rect x="122" y="132" width="90" height="5" rx="2" fill="#3a7bd5" opacity=".35"/><rect x="122" y="132" width="40" height="5" rx="2" fill="#3a7bd5"/>`,
+  phone: `<rect x="140" y="18" width="84" height="160" rx="18" fill="#16181f"/><rect x="146" y="24" width="72" height="148" rx="13" fill="url(#gp)"/><rect x="166" y="30" width="32" height="8" rx="4" fill="#16181f"/>${[0,1,2,3].map(r=>[0,1,2].map(c=>`<rect x="${153+c*21}" y="${48+r*24}" width="15" height="15" rx="4" fill="${W_}.75)"/>`).join('')).join('')}`,
+  orbit: `${Array.from({length:30},(_,i)=>`<circle cx="${(i*73)%340}" cy="${(i*41)%170}" r="${i%3?1:1.6}" fill="#fff" opacity=".7"/>`).join('')}<ellipse cx="180" cy="92" rx="110" ry="38" fill="none" stroke="${W_}.35)" stroke-width="2" transform="rotate(-14 180 92)"/><circle cx="180" cy="92" r="34" fill="#3b6bff"/><path d="M152 80q14-10 22 2t26-4" stroke="#7fe3a0" stroke-width="7" fill="none" stroke-linecap="round"/><g transform="translate(268 62) rotate(-20)"><rect x="-6" y="-6" width="12" height="12" fill="#ffd23f"/><rect x="-26" y="-3" width="16" height="6" fill="#9fc0ff"/><rect x="10" y="-3" width="16" height="6" fill="#9fc0ff"/></g>`,
+  chat: `<rect x="70" y="40" width="150" height="56" rx="18" fill="${W_}.9)"/><path d="M92 96l-6 18 22-18z" fill="${W_}.9)"/><rect x="88" y="56" width="90" height="8" rx="4" fill="#6c46c9" opacity=".5"/><rect x="88" y="72" width="60" height="8" rx="4" fill="#6c46c9" opacity=".3"/><rect x="150" y="104" width="140" height="48" rx="18" fill="#ffd23f"/><circle cx="190" cy="128" r="5" fill="#16111a"/><circle cx="210" cy="128" r="5" fill="#16111a" opacity=".6"/><circle cx="230" cy="128" r="5" fill="#16111a" opacity=".3"/>`,
+  map: `<path d="M40 40l80 -16 90 22 100-20v130l-100 20-90-22-80 16z" fill="${W_}.2)"/><path d="M120 24v130M210 46v130" stroke="${W_}.25)" stroke-width="2"/><path d="M60 130c40-30 70 10 110-20s60-40 110-10" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M230 52c-16 0-26 12-26 25 0 18 26 42 26 42s26-24 26-42c0-13-10-25-26-25z" fill="#ffd23f"/><circle cx="230" cy="78" r="9" fill="#23935f"/>`,
+  hand: `<g fill="${W_}.92)"><rect x="140" y="88" width="90" height="70" rx="28"/><rect x="142" y="40" width="18" height="70" rx="9"/><rect x="164" y="26" width="18" height="80" rx="9"/><rect x="186" y="32" width="18" height="76" rx="9"/><rect x="208" y="46" width="17" height="64" rx="8.5"/><rect x="112" y="90" width="44" height="18" rx="9" transform="rotate(35 134 99)"/></g>${[[151,44],[173,30],[195,36],[216,50],[185,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#16111a"/>`).join('')}<path d="M151 44L185 120 173 30M185 120L195 36M185 120L216 50" stroke="#16111a" stroke-width="2" opacity=".5"/>`,
+  wave: `${[0,1,2,3].map(i=>`<path d="M${180-30-i*28} ${130-30-i*22}a${42+i*40} ${42+i*40} 0 0 1 ${60+i*56} 0" fill="none" stroke="${i?W_+(0.7-i*.15)+')':'#ffd23f'}" stroke-width="7" stroke-linecap="round"/>`).join('')}<circle cx="180" cy="128" r="12" fill="#ffd23f"/><rect x="150" y="140" width="60" height="22" rx="8" fill="${W_}.85)"/>`,
+  stack: `${[2,1,0].map(i=>`<g transform="translate(${100+i*26} ${30+i*22})"><rect width="150" height="96" rx="12" fill="${i?W_+(0.3+(2-i)*.2)+')':'#fff'}"/>${i?'':`<rect x="0" y="0" width="150" height="20" rx="12" fill="#0b5f5f"/><circle cx="14" cy="10" r="4" fill="#ffd23f"/><rect x="14" y="34" width="80" height="10" rx="5" fill="#0d8383"/><rect x="14" y="54" width="120" height="8" rx="4" fill="#0d8383" opacity=".35"/><rect x="14" y="70" width="100" height="8" rx="4" fill="#0d8383" opacity=".35"/>`}</g>`).join('')}`,
+  bot: `<rect x="130" y="56" width="100" height="80" rx="40" fill="#b8f36a"/><rect x="130" y="96" width="100" height="62" fill="#b8f36a"/><path d="M150 60l-14-22M210 60l14-22" stroke="#b8f36a" stroke-width="6" stroke-linecap="round"/><circle cx="158" cy="86" r="7" fill="#1e3a08"/><circle cx="202" cy="86" r="7" fill="#1e3a08"/><path d="M250 50l40 40M290 50l-40 40" stroke="#fff" stroke-width="9" stroke-linecap="round"/>`
+};
+
+$('#yr').textContent = new Date().getFullYear();
+const tk = P.flatMap(p=>[p.n]).concat(['Rust','Linux','Electron','Android','Python']).map(t=>`<span>${esc(t)}</span>`).join('');
+$('#tk').innerHTML = tk; $('#tk2').innerHTML = tk;
+$('#kit').innerHTML = K.map(([n,c,s])=>`<div style="--c:${c}"><b><i></i>${n}</b><span>${s}</span></div>`).join('');
+
+let cat = 'all';
+const filters = $('#filters'), grid = $('#grid');
+const ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>';
+const render = () => {
+  filters.innerHTML = CATS.map(([k,l])=>`<button type="button" data-c="${k}" aria-pressed="${k===cat}">${l}</button>`).join('');
+  grid.innerHTML = P.filter(p=>p.id!=='bncord' && (cat==='all'||p.cat===cat)).map(p=>`
+    <article class="card" id="p-${p.id}">
+      <div class="art" style="--c:${p.c}"><svg viewBox="0 0 360 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="gp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9a6b"/><stop offset="1" stop-color="#7b5cff"/></linearGradient></defs>${ART[p.art]||''}</svg><span class="n">${esc(p.k)}</span></div>
+      <div class="cb">
+        <h3>${esc(p.n)}</h3>
+        <p class="d" style="margin-top:8px">${esc(p.d)}</p>
+        <ul class="tags">${p.t.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>
+        <div class="go">${p.url ? `<a href="${esc(p.url)}">${esc(p.link||'View on GitHub')} ${ARROW}</a>` : '<span>Private project</span>'}</div>
+      </div>
+    </article>`).join('');
+};
+filters.onclick = e => { const b = e.target.closest('button'); if (b) { cat = b.dataset.c; render(); } };
+render();
+
+/* hero shelf of cartridges */
+const shelf = $('#shelf');
+let first = true;
+const drawShelf = () => {
+  const W = shelf.clientWidth, H = shelf.clientHeight; if (!W) return;
+  const n = W < 480 ? 5 : W < 760 ? 7 : P.length, gap = W < 480 ? 8 : 16;
+  const cw = Math.min(112, (W - gap*(n-1)) / n), ch = Math.min(H*0.86, cw*1.3), base = H - 26;
+  const x0 = (W - (n*cw + (n-1)*gap))/2;
+  let o = `<rect x="-200" y="${base}" width="${W+400}" height="60" fill="#9c2414"/><rect x="-200" y="${base}" width="${W+400}" height="6" fill="#ff8a70"/>`;
+  P.slice(0,n).forEach((p,i) => {
+    const h = i===0 ? ch : ch*(0.8 + ((i*37)%17)/100), x = x0 + i*(cw+gap), y = base - h;
+    const ly = y + h*0.22, lh = h*0.5, fs = Math.max(11, Math.min(17, cw/6.6));
+    const name = p.n.length > 10 ? p.n.split(' ')[0] : p.n;
+    o += `<g class="cart" tabindex="0" role="link" aria-label="${esc(p.n)}" data-id="${p.id}"><g${first?` class="rise" style="animation-delay:${i*60}ms"`:''}>
+      <rect x="${x+6}" y="${y+8}" width="${cw}" height="${h}" rx="12" fill="#000" opacity=".2"/>
+      <path d="M${x} ${y+12}q0-12 12-12h${cw-24}q12 0 12 12v${h-12}h-${cw}z" fill="#2a2030"/>
+      <rect x="${x}" y="${y+12}" width="5" height="${h-12}" fill="#fff" opacity=".1"/>
+      ${[0,1,2].map(k=>`<rect x="${x+cw*0.18+k*cw*0.24}" y="${y+h*0.07}" width="${cw*0.16}" height="${h*0.07}" rx="3" fill="#463a4d"/>`).join('')}
+      <rect x="${x+cw*0.1}" y="${ly}" width="${cw*0.8}" height="${lh}" rx="8" fill="${p.c}"/>
+      <rect x="${x+cw*0.1}" y="${ly}" width="${cw*0.8}" height="${lh*0.3}" rx="8" fill="#fff" opacity=".18"/>
+      <text x="${x+cw/2}" y="${ly+lh*0.6}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="${fs}" fill="#fff">${esc(name)}</text>
+      <text x="${x+cw/2}" y="${ly+lh*0.6+fs+3}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="500" font-size="${Math.max(11,fs*.66)}" fill="#fff" opacity=".85">${esc(p.k.split(' ')[0])}</text>
+      ${i===0?`<circle cx="${x+cw-16}" cy="${y+22}" r="11" fill="#ffd23f"/><text x="${x+cw-16}" y="${y+27}" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="900" font-size="13" fill="#16111a">★</text>`:''}
+    </g></g>`;
+  });
+  shelf.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${o}</svg>`;
+  first = false;
+};
+const go = id => { if (id !== 'bncord' && cat !== 'all') { cat = 'all'; render(); } location.hash = id === 'bncord' ? 'bncord' : 'p-' + id; };
+shelf.addEventListener('click', e => { const g = e.target.closest('.cart'); if (g) go(g.dataset.id); });
+shelf.addEventListener('keydown', e => { const g = e.target.closest('.cart'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); go(g.dataset.id); } });
+const shelfRO = new ResizeObserver(drawShelf); shelfRO.observe(shelf);
+
+/* nav turns solid after scrolling */
+const nav = $('#nav'), onScroll = () => nav.classList.toggle('s', scrollY > 40);
+addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+/* Bncord mock (sample people) */
+const M = [['Mia','#ec7a1c','12:41','anyone up for a round tonight?'],['Theo','#3a7bd5','12:42','in 10 mins, finishing a match'],['Bill','#c2456b','12:44','new build is out, desktop apps updated 🎉'],['Ana','#23935f','12:45','the game badges are so good']];
+$('#msgs').innerHTML = M.map(([n,c,t,m])=>`<div class="m"><i style="background:${c}"></i><div><b>${n}</b><small>${t}</small><p>${esc(m)}</p></div></div>`).join('');
+const U = [['Theo','#3a7bd5','Playing Minecraft · 1h 12m'],['Mia','#ec7a1c','Playing Terraria · 24m'],['Ana','#23935f','Online'],['Bill','#c2456b','Coding']];
+$('#mem').innerHTML = U.map(([n,c,s])=>`<div class="u"><i style="background:${c}"></i><div>${n}<small>${esc(s)}</small></div></div>`).join('');
+}
+</script>
+</body>
+</html>
