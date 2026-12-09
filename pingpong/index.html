@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spin Table VR</title>
+<style>
+html,body{margin:0;height:100%;background:#0e0b10;color:#fff;font:16px/1.5 system-ui,sans-serif;overflow:hidden}
+#hud{position:fixed;left:16px;top:16px;max-width:360px;background:rgba(14,11,16,.78);padding:16px 18px;border-radius:14px;backdrop-filter:blur(8px)}
+#hud h1{margin:0 0 6px;font-size:22px}
+#hud p{margin:0 0 6px;font-size:14px;color:#d8cfd4}
+#VRButton{font-weight:700!important}
+</style>
+</head>
+<body>
+<div id="hud">
+  <h1>Spin Table VR</h1>
+  <p><b>Quest:</b> press <b>Enter VR</b> below. Your paddle is in the hand whose trigger you press. Hit the floating ball to serve. First to 11, win by 2.</p>
+  <p><b>A / X</b> new game &middot; <b>B / Y</b> change difficulty &middot; thumbstick up/down moves the table height.</p>
+  <p><b>On a computer:</b> move the mouse to swing, click to restart.</p>
+</div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { VRButton } from 'three/addons/webxr/VRButton.js';
+import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// ---------- real table tennis sizes (metres) ----------
+const TL = 2.74, TW = 1.525, NET_H = 0.1525, BR = 0.02, G = 9.81;
+let TY = 0.76;                     // table surface height (adjustable)
+const BLADE_R = 0.078, BLADE_T = 0.012;
+
+// ---------- renderer / scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.xr.enabled = true;
+renderer.xr.setFramebufferScaleFactor(1.2);
+document.body.appendChild(renderer.domElement);
+document.body.appendChild(VRButton.createButton(renderer));
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.background = new THREE.Color(0x1a1420);
+scene.fog = new THREE.Fog(0x1a1420, 9, 22);
+
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.02, 60);
+camera.position.set(0, 1.55, TL / 2 + 0.9);
+camera.lookAt(0, TY, -0.4);
+
+// world group lets us raise/lower the whole arena (table height adjust)
+const world = new THREE.Group(); scene.add(world);
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xffeedd, 0x302030, 0.55));
+const key = new THREE.DirectionalLight(0xfff1e0, 2.2);
+key.position.set(1.5, 5, 1.2); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+Object.assign(key.shadow.camera, { left: -2.5, right: 2.5, top: 2.5, bottom: -2.5, near: 1, far: 9 });
+key.shadow.bias = -0.0004;
+world.add(key); world.add(key.target);
+const lamp = (x, z) => { const l = new THREE.PointLight(0xffb27a, 6, 7, 2); l.position.set(x, 3.1, z); world.add(l);
+  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 24, 1, true), new THREE.MeshStandardMaterial({ color: 0x22181f, side: THREE.DoubleSide, metalness: .6, roughness: .4 }));
+  shade.position.set(x, 3.25, z); world.add(shade);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe0b8 })); bulb.position.set(x, 3.14, z); world.add(bulb); };
+lamp(0, -0.8); lamp(0, 0.8);
+
+// ---------- textures drawn on canvas ----------
+const canvasTex = (w, h, draw, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...rep); } return t; };
+const floorTex = canvasTex(512, 512, (g, w, h) => {      // wooden sports floor
+  for (let i = 0; i < 8; i++) { const y = i * h / 8; g.fillStyle = `hsl(${24 + (i * 7) % 6},${42 + (i * 13) % 10}%,${30 + (i * 17) % 7}%)`; g.fillRect(0, y, w, h / 8);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y, w, 2); g.fillRect(((i * 211) % w), y, 2, h / 8);
+    for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .04})`; g.fillRect(Math.random() * w, y + Math.random() * h / 8, 30 + Math.random() * 90, 1); } }
+}, [6, 6]);
+const tableTex = canvasTex(512, 1024, (g, w, h) => {      // blue top, white lines
+  g.fillStyle = '#1d4f8f'; g.fillRect(0, 0, w, h);
+  for (let k = 0; k < 4000; k++) { g.fillStyle = `rgba(255,255,255,${Math.random() * .03})`; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+  g.fillStyle = '#fff'; const b = 10; g.fillRect(0, 0, w, b); g.fillRect(0, h - b, w, b); g.fillRect(0, 0, b, h); g.fillRect(w - b, 0, b, h); g.fillRect(w / 2 - 2, 0, 4, h);
+});
+
+// ---------- room ----------
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ map: floorTex, roughness: .55, metalness: 0 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; world.add(floor);
+const wallMat = new THREE.MeshStandardMaterial({ color: 0x3a2433, roughness: .9 });
+const wall = (w, x, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 5), wallMat); m.position.set(x, 2.5, z); m.rotation.y = ry; world.add(m); };
+wall(14, 0, -7, 0); wall(14, 0, 7, Math.PI); wall(14, -7, 0, Math.PI / 2); wall(14, 7, 0, -Math.PI / 2);
+const stripe = new THREE.Mesh(new THREE.PlaneGeometry(14, 0.5), new THREE.MeshStandardMaterial({ color: 0xe8432e, roughness: .6 }));
+stripe.position.set(0, 1.2, -6.99); world.add(stripe);
+// barriers around the court
+const barMat = new THREE.MeshStandardMaterial({ color: 0x8a1f2a, roughness: .5 });
+for (const [x, z, ry] of [[-2.6, -3.6, 0], [0, -3.6, 0], [2.6, -3.6, 0], [-2.6, 3.6, 0], [2.6, 3.6, 0], [-3.9, -1.6, Math.PI / 2], [-3.9, 1.6, Math.PI / 2], [3.9, -1.6, Math.PI / 2], [3.9, 1.6, Math.PI / 2]]) {
+  const b = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.7, 0.04), barMat); b.position.set(x, 0.35, z); b.rotation.y = ry; b.castShadow = true; world.add(b); }
+
+// ---------- table ----------
+const table = new THREE.Group(); world.add(table);
+const top = new THREE.Mesh(new THREE.BoxGeometry(TW, 0.03, TL), [0, 0, new THREE.MeshStandardMaterial({ map: tableTex, roughness: .35, metalness: .05 }), 0, 0, 0].map(m => m || new THREE.MeshStandardMaterial({ color: 0x163a68, roughness: .5 })));
+top.position.y = TY - 0.015; top.castShadow = top.receiveShadow = true; table.add(top);
+const legMat = new THREE.MeshStandardMaterial({ color: 0x222226, metalness: .8, roughness: .3 });
+for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const l = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, TY - 0.03, 12), legMat); l.position.set(sx * (TW / 2 - 0.12), (TY - 0.03) / 2, sz * (TL / 2 - 0.25)); l.castShadow = true; table.add(l); }
+const net = new THREE.Mesh(new THREE.PlaneGeometry(TW + 0.3, NET_H), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: .45, side: THREE.DoubleSide, roughness: 1,
+  alphaMap: canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.strokeStyle = '#fff'; g.lineWidth = 3; for (let i = 0; i <= w; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); } }, [40, 4]) }));
+net.position.set(0, TY + NET_H / 2, 0); table.add(net);
+const tape = new THREE.Mesh(new THREE.BoxGeometry(TW + 0.3, 0.015, 0.006), new THREE.MeshStandardMaterial({ color: 0xffffff })); tape.position.set(0, TY + NET_H, 0); table.add(tape);
+for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, NET_H + 0.03, 10), legMat); p.position.set(s * (TW / 2 + 0.15), TY + NET_H / 2, 0); table.add(p); }
+
+// ---------- scoreboard ----------
+const sbCanvas = document.createElement('canvas'); sbCanvas.width = 1024; sbCanvas.height = 384;
+const sbTex = new THREE.CanvasTexture(sbCanvas); sbTex.colorSpace = THREE.SRGBColorSpace;
+const board = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.9), new THREE.MeshBasicMaterial({ map: sbTex, toneMapped: false }));
+board.position.set(0, 2.6, -4.2); world.add(board);
+const frame = new THREE.Mesh(new THREE.BoxGeometry(2.5, 1.0, 0.06), new THREE.MeshStandardMaterial({ color: 0x111111, metalness: .7, roughness: .3 })); frame.position.set(0, 2.6, -4.24); world.add(frame);
+
+// ---------- paddles ----------
+function makePaddle(rubber) {
+  const g = new THREE.Group(), blade = new THREE.Group();
+  const wood = new THREE.Mesh(new THREE.CylinderGeometry(BLADE_R, BLADE_R, 0.006, 40), new THREE.MeshStandardMaterial({ color: 0xc89a62, roughness: .6 }));
+  const r1 = new THREE.Mesh(new THREE.CylinderGeometry(BLADE_R - .002, BLADE_R - .002, 0.003, 40), new THREE.MeshStandardMaterial({ color: rubber, roughness: .75 }));
+  const r2 = new THREE.Mesh(new THREE.CylinderGeometry(BLADE_R - .002, BLADE_R - .002, 0.003, 40), new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .75 }));
+  r1.position.y = 0.0045; r2.position.y = -0.0045; blade.add(wood, r1, r2);
+  blade.rotation.z = Math.PI / 2;                    // face normal = local X
+  blade.position.set(0, 0, -0.17);
+  const handle = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.034, 0.1), new THREE.MeshStandardMaterial({ color: 0x5b3a22, roughness: .5 }));
+  handle.position.set(0, 0, -0.05);
+  g.add(blade, handle); g.traverse(o => o.castShadow = true);
+  g.userData.blade = blade; return g;
+}
+const myPaddle = makePaddle(0xd2232a); scene.add(myPaddle);
+const aiPaddle = makePaddle(0x2350d2); world.add(aiPaddle);
+aiPaddle.rotation.y = Math.PI; aiPaddle.position.set(0, TY + 0.25, -TL / 2 - 0.35);
+
+// ---------- ball ----------
+const ball = new THREE.Mesh(new THREE.SphereGeometry(BR, 24, 16), new THREE.MeshStandardMaterial({ color: 0xfff6ea, roughness: .35, emissive: 0x332a20 }));
+ball.castShadow = true; world.add(ball);
+const trail = []; for (let i = 0; i < 10; i++) { const t = new THREE.Mesh(new THREE.SphereGeometry(BR * (1 - i / 12), 10, 8), new THREE.MeshBasicMaterial({ color: 0xffe0b0, transparent: true, opacity: .25 * (1 - i / 10), depthWrite: false })); world.add(t); trail.push(t); }
+const B = { p: new THREE.Vector3(), v: new THREE.Vector3(), spin: new THREE.Vector3(), live: false, frozen: true, hist: [] };
+
+// ---------- sound ----------
+let ac = null;
+const tone = (f, d = 0.05, vol = 0.4, type = 'triangle') => { try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(vol, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch { } };
+const sTable = () => tone(1400 + Math.random() * 200, 0.04, 0.35), sPaddle = s => tone(900 + s * 30, 0.06, Math.min(.7, .2 + s * .05), 'square'), sPoint = w => { tone(w ? 660 : 330, .15, .3, 'sine'); setTimeout(() => tone(w ? 990 : 250, .2, .3, 'sine'), 140); };
+
+// ---------- game state ----------
+const LV = [{ n: 'Easy', speed: 0.95, miss: 0.22, reach: 0.55 }, { n: 'Normal', speed: 0.75, miss: 0.1, reach: 0.75 }, { n: 'Hard', speed: 0.58, miss: 0.04, reach: 1.0 }];
+const S = { me: 0, ai: 0, level: 1, server: 'me', serves: 0, last: null, bounceSide: null, bounces: 0, msg: 'Hit the ball to serve', over: false, rally: 0, best: 0, wait: 0 };
+const side = z => z > 0 ? 'me' : 'ai';
+function drawBoard() {
+  const g = sbCanvas.getContext('2d'), w = 1024, h = 384;
+  g.fillStyle = '#0b0b0f'; g.fillRect(0, 0, w, h);
+  g.textAlign = 'center'; g.fillStyle = '#ff6b55'; g.font = '700 46px system-ui'; g.fillText('YOU', 230, 70); g.fillStyle = '#6b9bff'; g.fillText('CPU · ' + LV[S.level].n, 794, 70);
+  g.font = '900 190px system-ui'; g.fillStyle = '#fff'; g.fillText(S.me, 230, 260); g.fillText(S.ai, 794, 260);
+  g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(S.server === 'me' ? 80 : 944, 190, 14, 0, 7); g.fill();
+  g.font = '600 40px system-ui'; g.fillStyle = '#ddd'; g.fillText(S.msg, 512, 345);
+  g.font = '500 30px system-ui'; g.fillStyle = '#999'; g.fillText(`rally ${S.rally} · best ${S.best}`, 512, 140);
+  sbTex.needsUpdate = true;
+}
+function placeServe() {
+  B.live = false; B.frozen = true; B.v.set(0, 0, 0); B.spin.set(0, 0, 0);
+  S.last = null; S.bounces = 0; S.bounceSide = null; S.rally = 0;
+  if (S.server === 'me') { B.p.set(0.15, TY + 0.35, TL / 2 - 0.15); S.msg = S.over ? S.msg : 'Your serve: hit the ball'; }
+  else { B.p.set(0, TY + 0.3, -TL / 2 - 0.1); S.msg = 'CPU serves'; S.wait = 1.2; }
+  drawBoard();
+}
+function newGame() { Object.assign(S, { me: 0, ai: 0, server: 'me', serves: 0, over: false, best: S.best }); placeServe(); }
+function point(winner, why) {
+  if (!B.live || S.over) return;
+  B.live = false; winner === 'me' ? S.me++ : S.ai++;
+  S.best = Math.max(S.best, S.rally); sPoint(winner === 'me'); buzz(winner === 'me' ? .3 : .8, 120);
+  const a = S.me, b = S.ai;
+  if ((a >= 11 || b >= 11) && Math.abs(a - b) >= 2) { S.over = true; S.msg = (a > b ? 'You win! ' : 'CPU wins. ') + 'Press A / X to play again'; drawBoard(); return; }
+  S.serves++; const every = a >= 10 && b >= 10 ? 1 : 2;
+  if (S.serves >= every) { S.serves = 0; S.server = S.server === 'me' ? 'ai' : 'me'; }
+  S.msg = (winner === 'me' ? 'Point to you' : 'Point to CPU') + (why ? ': ' + why : '');
+  drawBoard(); setTimeout(() => { if (!S.over) placeServe(); }, 1300);
+}
+
+// ---------- launch helper: velocity to land at target in time T, clearing the net ----------
+function launch(from, tx, tz, T) {
+  for (let i = 0; i < 8; i++, T *= 1.12) {
+    const v = new THREE.Vector3((tx - from.x) / T, 0, (tz - from.z) / T);
+    v.y = ((TY + BR) - from.y + 0.5 * G * T * T) / T;
+    const tn = (0 - from.z) / v.z;
+    if (tn > 0 && tn < T && from.y + v.y * tn - 0.5 * G * tn * tn > TY + NET_H + 0.05) return v;
+  }
+  return new THREE.Vector3((tx - from.x) / T, 3, (tz - from.z) / T);
+}
+
+// ---------- AI ----------
+const aiTarget = new THREE.Vector3(0, TY + 0.25, -TL / 2 - 0.35);
+function aiThink(dt) {
+  const L = LV[S.level];
+  if (!S.over && S.server === 'ai' && !B.live && B.frozen && S.wait > 0) { S.wait -= dt; if (S.wait <= 0) {   // CPU serve
+    B.frozen = false; B.live = true; S.last = 'ai'; S.bounces = 0; S.bounceSide = null; S.serveBounce = true;
+    B.p.set((Math.random() - .5) * .5, TY + 0.25, -TL / 2 + 0.1);
+    B.v.set(0, 0.3, 1.6);                                             // short bounce on its own side first
+    B.pendingServe = { x: (Math.random() - .5) * 1.0, z: TL / 2 - 0.35 }; sPaddle(4); S.msg = ''; drawBoard(); } }
+  // follow the ball
+  if (B.live && B.v.z < 0) { aiTarget.x = THREE.MathUtils.clamp(B.p.x, -1.1, 1.1); aiTarget.y = Math.max(TY + 0.1, Math.min(B.p.y, TY + 0.6)); }
+  else { aiTarget.x *= .98; aiTarget.y += (TY + 0.25 - aiTarget.y) * .05; }
+  aiPaddle.position.lerp(aiTarget, Math.min(1, dt * 6 * L.reach + .02));
+  aiPaddle.rotation.z = THREE.MathUtils.lerp(aiPaddle.rotation.z, B.p.x > aiPaddle.position.x ? -0.5 : 0.5, dt * 4);
+  // return the ball
+  if (B.live && S.last === 'me' && S.bounceSide === 'ai' && S.bounces === 1 && B.p.z < -TL / 2 + 0.25 && B.v.z < 0) {
+    if (Math.random() < L.miss || Math.abs(B.p.x) > TW / 2 + 0.3 * L.reach + .2) { S.aiGaveUp = true; return; }
+    if (S.aiGaveUp) return;
+    const tx = (Math.random() - .5) * (TW - 0.35) * (0.6 + S.level * .2), tz = TL / 2 - 0.2 - Math.random() * 0.8;
+    B.v.copy(launch(B.p, tx, tz, L.speed * (0.9 + Math.random() * .3) * (B.p.z < -TL / 2 ? 1.1 : 1)));
+    B.spin.set(0, 0, 0); hit('ai', 6); aiPaddle.position.set(B.p.x, B.p.y, B.p.z - 0.06);
+  }
+}
+function hit(who, spd) {
+  S.last = who; S.bounces = 0; S.bounceSide = null; S.aiGaveUp = false; S.serveBounce = false; B.pendingServe = null;
+  S.rally++; sPaddle(spd); if (S.msg) { S.msg = ''; drawBoard(); }
+}
+
+// ---------- physics ----------
+const tmpM = new THREE.Matrix4(), inv = new THREE.Matrix4(), lp = new THREE.Vector3(), nrm = new THREE.Vector3(), rel = new THREE.Vector3();
+const pad = { pos: new THREE.Vector3(), prev: new THREE.Vector3(), vel: new THREE.Vector3(), cool: 0 };
+function physics(dt) {
+  if (!B.frozen) {
+  B.v.y -= G * dt;
+  B.v.addScaledVector(rel.copy(B.spin).cross(B.v), 0.0006 * dt * 60);   // a little Magnus curve
+  B.v.multiplyScalar(1 - 0.12 * dt);                                     // air drag
+  B.p.addScaledVector(B.v, dt);
+  // table
+  if (B.p.y < TY + BR && B.v.y < 0 && Math.abs(B.p.x) < TW / 2 && Math.abs(B.p.z) < TL / 2) {
+    B.p.y = TY + BR; B.v.y *= -0.88; B.v.x *= 0.97; B.v.z *= 0.97; sTable();
+    if (B.live) tableBounce(side(B.p.z));
+  }
+  // net
+  if (Math.abs(B.p.z) < BR + 0.004 && B.p.y < TY + NET_H + BR && B.p.y > TY && Math.abs(B.p.x) < TW / 2 + 0.15) {
+    if (B.p.y > TY + NET_H - 0.005 && Math.random() < .5) { B.v.y = Math.abs(B.v.y) * .4 + .4; B.v.z *= .3; }   // let cord
+    else { B.v.z *= -0.15; B.p.z = Math.sign(B.v.z || 1) * (BR + 0.005); }
+    tone(300, .05, .2);
+  }
+  // floor / out
+  if (B.p.y < BR) { B.p.y = BR; B.v.y *= -0.6; B.v.x *= .8; B.v.z *= .8;
+    if (B.live) { const opp = S.last === 'me' ? 'ai' : 'me'; point(S.bounceSide === opp && S.bounces >= 1 ? S.last : opp, S.bounceSide === opp ? '' : 'out'); } }
+  if (B.live && (Math.abs(B.p.z) > 6 || Math.abs(B.p.x) > 6)) point(S.last === 'me' ? 'ai' : 'me', 'out');
+  }
+  // player paddle
+  if (pad.cool > 0) pad.cool -= dt;
+  const blade = myPaddle.userData.blade;
+  if (myPaddle.visible && pad.cool <= 0) {
+    tmpM.copy(blade.matrixWorld); inv.copy(tmpM).invert();
+    lp.copy(B.p); world.localToWorld(lp); lp.applyMatrix4(inv);                 // ball in blade space (blade axis = local Y)
+    if (Math.abs(lp.y) < BLADE_T / 2 + BR && Math.hypot(lp.x, lp.z) < BLADE_R + BR * .5) {
+      nrm.set(0, Math.sign(lp.y) || 1, 0).transformDirection(tmpM);
+      nrm.normalize();
+      rel.copy(B.v).sub(pad.vel); const vn = rel.dot(nrm);
+      if (vn < 0) {
+        rel.addScaledVector(nrm, -(1 + 0.82) * vn);
+        const tang = rel.clone().addScaledVector(nrm, -rel.dot(nrm));
+        rel.addScaledVector(tang, -0.35);
+        B.v.copy(rel).add(pad.vel);
+        B.spin.copy(nrm).cross(pad.vel).multiplyScalar(2.5);
+        if (B.v.length() > 16) B.v.setLength(16);
+        if (B.v.z > -1.2 && B.v.z < 0.5) B.v.z = -1.2;            // gentle forward assist
+        B.p.addScaledVector(nrm, 0.01);
+        const spd = pad.vel.length();
+        if (B.frozen || !B.live) { B.live = true; B.frozen = false; }
+        hit('me', spd); buzz(Math.min(1, .25 + spd * .12), 25); pad.cool = 0.12;
+      }
+    }
+  }
+  // CPU serve: after its first bounce, send it over
+  if (B.pendingServe && S.bounceSide === 'ai' && S.serveBounce) { B.v.copy(launch(B.p, B.pendingServe.x, B.pendingServe.z, 0.85)); B.pendingServe = null; S.serveBounce = false; S.last = 'ai'; S.bounces = 0; S.bounceSide = null; }
+}
+function tableBounce(s) {
+  if (S.serveBounce) { S.bounceSide = s; return; }
+  if (s === S.last) { point(S.last === 'me' ? 'ai' : 'me', S.last === 'me' ? 'bounced on your side' : ''); return; }
+  if (S.bounceSide === s) S.bounces++; else { S.bounceSide = s; S.bounces = 1; }
+  if (S.bounces >= 2) point(S.last, s === 'me' ? 'double bounce' : '');
+}
+// frozen serve ball: player can hit it while it hovers
+function serveFloat(t) { if (B.frozen && S.server === 'me' && !S.over) B.p.y = TY + 0.35 + Math.sin(t * 2.2) * 0.03; }
+
+// ---------- XR controllers ----------
+renderer.xr.addEventListener('sessionstart', () => { world.position.set(0, 0, -(TL / 2 + 0.55)); });
+renderer.xr.addEventListener('sessionend', () => { world.position.set(0, 0, 0); });
+const factory = new XRControllerModelFactory();
+const grips = [0, 1].map(i => { const g = renderer.xr.getControllerGrip(i); scene.add(g); return g; });
+const ctrls = [0, 1].map(i => { const c = renderer.xr.getController(i); scene.add(c);
+  c.addEventListener('connected', e => { c.userData.src = e.data; });
+  c.addEventListener('selectstart', () => { activeHand = i; });
+  return c; });
+const handModels = grips.map(g => { const m = factory.createControllerModel(g); g.add(m); return m; });
+let activeHand = null, btnPrev = {};
+function buzz(strength, ms) { const src = activeHand != null && ctrls[activeHand].userData.src; const h = src && src.gamepad && src.gamepad.hapticActuators && src.gamepad.hapticActuators[0]; try { h && h.pulse(strength, ms); } catch { } }
+function readButtons() {
+  for (let i = 0; i < 2; i++) { const src = ctrls[i].userData.src, gp = src && src.gamepad; if (!gp) continue;
+    if (activeHand == null && src.handedness === 'right') activeHand = i;
+    const a = gp.buttons[4]?.pressed, b = gp.buttons[5]?.pressed, k = 'h' + i;
+    if (a && !btnPrev[k + 'a']) { newGame(); tone(800, .08); }
+    if (b && !btnPrev[k + 'b']) { S.level = (S.level + 1) % 3; S.msg = 'Difficulty: ' + LV[S.level].n; drawBoard(); tone(600, .08); }
+    btnPrev[k + 'a'] = a; btnPrev[k + 'b'] = b;
+    const y = gp.axes[3] || 0;                                           // thumbstick: table height
+    if (Math.abs(y) > .6) { world.position.y = THREE.MathUtils.clamp(world.position.y - y * 0.004, -0.4, 0.4); }
+  }
+}
+function updatePaddle(dt) {
+  pad.prev.copy(pad.pos);
+  if (renderer.xr.isPresenting && activeHand != null) {
+    const g = grips[activeHand]; handModels.forEach((m, i) => m.visible = i !== activeHand);
+    myPaddle.position.copy(g.position); myPaddle.quaternion.copy(g.quaternion);
+    myPaddle.rotateX(-0.6);                                              // natural grip angle
+  }
+  myPaddle.updateMatrixWorld(true);
+  myPaddle.userData.blade.getWorldPosition(pad.pos);
+  world.worldToLocal(pad.pos);
+  if (dt > 0) { const v = pad.pos.clone().sub(pad.prev).divideScalar(dt); pad.vel.lerp(v, .6); }
+}
+
+// ---------- desktop fallback: mouse swings the paddle ----------
+const mouse = new THREE.Vector2(0, 0); let mouseDown = false;
+addEventListener('pointermove', e => { mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight * 2 - 1)); });
+addEventListener('pointerdown', () => { if (S.over) newGame(); try { ac = ac || new AudioContext(); ac.resume(); } catch { } });
+function desktopPaddle() {
+  if (renderer.xr.isPresenting) return;
+  const target = new THREE.Vector3(mouse.x * 0.9, TY + 0.12 + (mouse.y + 1) * 0.35, TL / 2 + 0.05 - (mouse.y + 1) * 0.12);
+  myPaddle.position.lerp(target, .5);
+  myPaddle.quaternion.setFromEuler(new THREE.Euler(Math.PI / 2 - 0.3, Math.PI / 2, mouse.x * 0.4, 'YXZ'));
+}
+
+// ---------- loop ----------
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+const clock = new THREE.Clock(); let tAll = 0;
+newGame();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 1 / 30); tAll += dt;
+  readButtons(); desktopPaddle(); updatePaddle(dt);
+  serveFloat(tAll); aiThink(dt);
+  const steps = 10; for (let i = 0; i < steps; i++) physics(dt / steps);
+  ball.position.copy(B.p);
+  B.hist.unshift(B.p.clone()); B.hist.length = Math.min(B.hist.length, 20);
+  trail.forEach((t, i) => { const h = B.hist[i * 2]; t.visible = B.live && !!h; if (h) t.position.copy(h); });
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
